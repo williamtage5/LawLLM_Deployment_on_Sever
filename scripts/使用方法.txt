@@ -1,0 +1,3 @@
+bash /root/call_for_vllm/scripts/start_vllm.sh
+bash /root/call_for_vllm/front_end/start_frontend.sh
+

@@ -1,0 +1,39 @@
+把api/cli.py  api/client.py  api/run_once.py复制到本地。
+
+接下来按这个顺序操作：
+
+1. 服务器端先确保 vLLM 在运行  
+（在服务器终端执行）
+```bash
+bash /root/call_for_vllm/scripts/start_vllm.sh
+```
+
+2. 本地开一个 PowerShell 窗口，建立隧道（保持不关闭）
+```powershell
+ssh -N -p 10288 -L 18000:127.0.0.1:8000 root@connect.cqa1.seetacloud.com
+```
+
+3. 本地再开第二个 PowerShell 窗口，进入你这个目录
+```powershell
+cd E:\Learning_journal_at_CUHK\CUHK_MSc_Project-32\request_LawLLM_from_sever
+```
+
+4. 先做健康检查
+```powershell
+python cli.py --health
+```
+看到 `ok: true` 就说明通了。
+
+5. 发起单轮问答
+```powershell
+python cli.py "请简要列出民法典第1条"
+```
+
+6. 在本地 Python 代码里调用（如果你要写脚本）
+```python
+from client import LawLLMClient
+
+client = LawLLMClient()  # 默认 http://127.0.0.1:18000
+res = client.ask_once("请简要列出民法典第1条")
+print(res.answer)
+```

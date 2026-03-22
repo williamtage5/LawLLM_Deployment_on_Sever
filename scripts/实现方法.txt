@@ -1,0 +1,54 @@
+**我这次实际做的步骤与方法**
+
+1. 下载并落地模型  
+- 先下载了 `WilliamCHN/LawLLM-7B-AWQ`，后因 vLLM 兼容问题改为非 AWQ。  
+- 最终使用并下载了 `ShengbinYue/LawLLM-7B` 到：`/root/autodl-tmp/LawLLM-7B`。  
+- 下载方法是 `huggingface-cli download`，并用镜像端点 `HF_ENDPOINT=https://hf-mirror.com` 解决连通问题。
+
+2. 在你的目录搭好调用脚本  
+- 目录：`/root/call_for_vllm/scripts`  
+- 脚本：
+  - `start_vllm.sh`：启动服务（现在会等待就绪）
+  - `ask_once.py`：单轮问答调用
+  - `smoke_test.sh`：自动冒烟测试
+  - `stop_vllm.sh`：停止服务
+
+3. 排障与稳定化  
+- 发现 AWQ 在你当前环境（2080Ti）下通过 vLLM 生成异常文本。  
+- 切换到非 AWQ 权重后恢复正常。  
+- 发现你环境里 vLLM 是 editable 版本，进一步换成官方 wheel：`vllm==0.8.5.post1`。  
+- 把 `start_vllm.sh` 改成“启动后等待 ready”，避免你紧接着调用时报 `Connection refused`。
+
+4. 显存监控与结论  
+- 监控了启动峰值和推理峰值。  
+- 你的 2080Ti（22528 MiB）在当前配置可稳定跑 7B。  
+- 实测峰值约在 18.8GB 左右，能装下。
+
+---
+
+**你后续调用流程（当前可用）**
+
+1. 启动
+```bash
+bash /root/call_for_vllm/scripts/start_vllm.sh
+```
+
+2. 调用
+```bash
+python /root/call_for_vllm/scripts/ask_once.py "请简要列出民法典第1条"
+```
+
+3. 停止
+```bash
+bash /root/call_for_vllm/scripts/stop_vllm.sh
+```
+
+---
+
+**什么是 vLLM**
+
+vLLM 是一个面向大模型推理的高性能服务引擎。  
+核心特点是：
+- 提供 OpenAI 兼容接口（`/v1/chat/completions` 等），便于直接对接脚本或应用。
+- 显存利用和吞吐优化做得好，适合把本地模型做成长期服务。
+- 支持多种模型与部署方式，常用于“自己机器上部署可调用的 LLM API”。

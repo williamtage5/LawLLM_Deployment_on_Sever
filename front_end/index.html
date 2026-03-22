@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LawLLM 单轮问答</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="bg-blur bg-blur-a"></div>
+    <div class="bg-blur bg-blur-b"></div>
+
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">vLLM · Single Turn</p>
+        <h1>法律问答工作台</h1>
+        <p class="subtitle">单轮输入，单次返回。不保存历史上下文。</p>
+      </header>
+
+      <section class="panel panel-meta">
+        <div class="meta-item">
+          <span class="meta-label">服务状态</span>
+          <span id="statusBadge" class="badge badge-pending">检测中...</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">模型</span>
+          <span id="modelName" class="mono">lawllm-7b</span>
+        </div>
+      </section>
+
+      <section class="panel panel-input">
+        <label for="questionInput" class="input-label">输入问题</label>
+        <textarea id="questionInput" placeholder="例如：请简要列出民法典第1条" rows="5"></textarea>
+
+        <div class="controls">
+          <button id="sendBtn" type="button">发送单轮请求</button>
+          <button id="clearBtn" type="button" class="btn-ghost">清空</button>
+        </div>
+
+        <details class="advanced">
+          <summary>高级配置</summary>
+          <div class="advanced-grid">
+            <label>
+              <span>API Base URL</span>
+              <input id="baseUrlInput" type="text" placeholder="http://127.0.0.1:8000" />
+            </label>
+            <label>
+              <span>模型名</span>
+              <input id="modelInput" type="text" value="lawllm-7b" />
+            </label>
+            <label class="wide">
+              <span>系统提示词（system prompt）</span>
+              <textarea id="systemInput" rows="3">你是LawLLM，一个由复旦大学DISC实验室创造的法律助手。</textarea>
+            </label>
+            <label>
+              <span>max_tokens</span>
+              <input id="maxTokensInput" type="number" min="1" max="2048" value="256" />
+            </label>
+            <label>
+              <span>temperature</span>
+              <input id="temperatureInput" type="number" min="0" max="2" step="0.1" value="0.2" />
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel panel-output">
+        <div class="output-head">
+          <h2>回答</h2>
+          <span id="latencyText" class="latency"></span>
+        </div>
+        <pre id="answerBox" class="answer">等待输入问题...</pre>
+        <p id="errorBox" class="error" hidden></p>
+      </section>
+    </main>
+
+    <script src="./app.js?v=20260322_1"></script>
+  </body>
+</html>

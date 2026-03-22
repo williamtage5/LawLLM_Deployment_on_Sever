@@ -1,0 +1,8 @@
+现在直接这样跑：
+
+bash /root/call_for_vllm/scripts/start_vllm.sh
+bash /root/call_for_vllm/front_end/start_frontend.sh
+
+关闭 vLLM 后端：
+
+bash /root/call_for_vllm/scripts/stop_vllm.sh
